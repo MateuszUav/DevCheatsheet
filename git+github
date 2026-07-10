@@ -1,187 +1,123 @@
-# Git + GitHub CLI Cheatsheet 🐒
+GIT + GITHUB CLI CHEATSHEET
+===========================
 
-Monkey-proof. Copy-paste. Works on any new device.
-
----
-
-## 0. First time on a NEW device (do once)
-
-```bash
-# Set your identity
+NEW DEVICE - DO ONCE
+--------------------
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
-
-# Make VS Code the default editor (optional)
-git config --global core.editor "code --wait"
-
-# Better defaults
 git config --global init.defaultBranch main
-git config --global pull.rebase false
-```
 
-### Authenticate with GitHub (pick ONE)
-
-**Option A — GitHub CLI (easiest):**
-```bash
-# Install gh, then:
+Login with GitHub CLI (easiest):
 gh auth login
-# Choose: GitHub.com → HTTPS → Login with browser. Done.
-```
+  -> GitHub.com -> HTTPS -> Login with browser. Done.
 
-**Option B — SSH key (set once, never type password again):**
-```bash
-ssh-keygen -t ed25519 -C "you@example.com"   # press Enter 3x
-cat ~/.ssh/id_ed25519.pub                     # copy this output
-# Paste it at: github.com → Settings → SSH and GPG keys → New SSH key
-ssh -T git@github.com                          # test it
-```
+Or SSH key (type password never again):
+ssh-keygen -t ed25519 -C "you@example.com"   (press Enter 3x)
+cat ~/.ssh/id_ed25519.pub                     (copy output)
+Paste at: github.com -> Settings -> SSH keys -> New SSH key
+ssh -T git@github.com                          (test)
 
----
 
-## 1. Get a repo onto this device
-
-```bash
-# Clone (HTTPS)
-git clone https://github.com/USER/REPO.git
-
-# Clone (SSH)
-git clone git@github.com:USER/REPO.git
-
+GET A REPO ON THIS DEVICE
+-------------------------
+git clone https://github.com/USER/REPO.git    (HTTPS)
+git clone git@github.com:USER/REPO.git         (SSH)
 cd REPO
-```
 
----
 
-## 2. The daily loop (90% of your life)
+DAILY LOOP (90% of your life)
+-----------------------------
+git pull                 1. get latest BEFORE working
+                            ...do your work...
+git add .                2. stage all changes
+git commit -m "message"  3. save snapshot
+git push                 4. send to GitHub
 
-```bash
-git pull                 # 1. GET latest before you start working
-# ... do your work ...
-git add .                # 2. STAGE all changes
-git commit -m "message"  # 3. SAVE a snapshot
-git push                 # 4. SEND it to GitHub
-```
+Shortcut (stage + commit tracked files):
+git commit -am "message"
 
-**One-liner for stage + commit:**
-```bash
-git commit -am "message"   # skips 'git add' (only for already-tracked files)
-```
 
----
+CHECK WHATS GOING ON
+--------------------
+git status        what changed / whats staged
+git diff          see unstaged changes
+git log --oneline compact history
+git branch        list branches (* = current)
 
-## 3. Check what's going on
 
-```bash
-git status        # what changed / what's staged
-git diff          # see unstaged changes
-git log --oneline # compact history
-git branch        # list branches (* = current)
-```
+BRANCHES
+--------
+git checkout -b feature-x   create + switch to new branch
+git checkout main           switch back to main
+git branch -d feature-x     delete branch after merge
+git push -u origin feature-x   push new branch first time
 
----
 
-## 4. Branches (work without breaking main)
-
-```bash
-git checkout -b feature-x   # create + switch to new branch
-git checkout main           # switch back to main
-git branch -d feature-x     # delete branch (after merge)
-
-# Push a new branch the first time:
-git push -u origin feature-x
-```
-
----
-
-## 5. Start a repo from scratch (local folder → GitHub)
-
-```bash
+START A REPO FROM SCRATCH (local folder -> github)
+--------------------------------------------------
 cd my-project
 git init
 git add .
 git commit -m "first commit"
 
-# Easiest: let gh create the GitHub repo for you
+Easiest (gh makes the repo for you):
 gh repo create my-project --public --source=. --push
 
-# Manual way:
+Manual:
 git remote add origin git@github.com:USER/REPO.git
 git branch -M main
 git push -u origin main
-```
 
----
 
-## 6. "Oh no" fixes 🔧
+OH NO - FIXES
+-------------
+git checkout -- file.txt        undo file changes (before commit)
+git restore --staged file.txt   unstage but keep changes
+git commit --amend -m "new msg" fix last commit message
+git reset --soft HEAD~1         undo last commit, KEEP changes
+git reset --hard HEAD~1         undo last commit, DISCARD changes (careful)
 
-```bash
-# Undo changes to a file (before commit)
-git checkout -- file.txt
-
-# Unstage a file (keep the changes)
-git restore --staged file.txt
-
-# Fix the last commit message
-git commit --amend -m "new message"
-
-# Undo last commit, KEEP changes
-git reset --soft HEAD~1
-
-# Undo last commit, DISCARD changes (careful!)
-git reset --hard HEAD~1
-
-# Throw away ALL local changes, match GitHub exactly (nuclear)
+Nuclear - throw away all local, match github exactly:
 git fetch origin
 git reset --hard origin/main
-```
 
----
 
-## 7. Stash (park work temporarily)
+STASH (park work temporarily)
+-----------------------------
+git stash          hide changes, clean workspace
+git stash pop      bring them back
+git stash list     see stashed stuff
 
-```bash
-git stash          # hide changes, clean workspace
-git stash pop      # bring them back
-git stash list     # see stashed stuff
-```
 
----
-
-## 8. Handling a merge conflict
-
-```bash
+MERGE CONFLICT
+--------------
 git pull
-# Git yells about conflicts. Open the files, look for:
-#   <<<<<<< HEAD
-#   your code
-#   =======
-#   their code
-#   >>>>>>>
-# Delete the markers, keep what you want, then:
+Git yells. Open the files, find:
+   <<<<<<< HEAD
+   your code
+   =======
+   their code
+   >>>>>>>
+Delete the markers, keep what you want, then:
 git add .
 git commit -m "resolve conflict"
 git push
-```
 
----
 
-## 🥇 The Golden Rules
+GOLDEN RULES
+------------
+1. git pull BEFORE you start - avoids most conflicts
+2. Commit small, commit often - easy to undo
+3. git status when confused - it tells you what to do next
+4. Never --hard reset unless you mean it - deletes work for good
 
-1. **`git pull` BEFORE you start** — avoids most conflicts.
-2. **Commit small, commit often** — easy to undo.
-3. **`git status` when confused** — it usually tells you what to do next.
-4. **Never `--hard` reset unless you mean it** — it deletes work permanently.
 
----
-
-## Ultra Quick Reference
-
-| Want to...            | Command                        |
-|-----------------------|--------------------------------|
-| Get latest            | `git pull`                     |
-| Save + upload         | `git commit -am "msg" && git push` |
-| See status            | `git status`                   |
-| New branch            | `git checkout -b name`         |
-| Switch branch         | `git checkout name`            |
-| Clone repo            | `git clone URL`                |
-| Undo local mess       | `git reset --hard origin/main` |
+QUICK REFERENCE
+---------------
+Get latest         git pull
+Save + upload       git commit -am "msg" && git push
+See status          git status
+New branch          git checkout -b name
+Switch branch       git checkout name
+Clone repo          git clone URL
+Undo local mess     git reset --hard origin/main
